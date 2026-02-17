@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mulk Fashion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-material-ui/material-ui.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Noto Sans Bengali', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .luxury-font { font-family: 'Playfair Display', serif; }
+        .text-gold { color: #D4AF37; }
+        .bg-gold { background-color: #D4AF37; }
+        .selected-ring { ring: 2px solid #D4AF37; ring-offset: 2px; }
+    </style>
+</head>
+<body class="bg-white text-gray-900 pb-24 md:pb-0">
+
+    <header class="bg-black py-4 text-center shadow-lg sticky top-0 z-40">
+        <h1 class="text-3xl font-bold uppercase luxury-font tracking-widest">
+            <span id="brandPart1" class="text-white">Mulk</span>
+            <span id="brandPart2" class="text-gold">Fashion</span>
+        </h1>
+    </header>
+
+    <main class="max-w-4xl mx-auto p-4">
+        <div class="relative w-full aspect-square md:aspect-video rounded-lg overflow-hidden shadow-md bg-gray-100 mb-5">
+            <div id="discountBadge" class="absolute top-3 left-3 bg-red-600 text-white px-3 py-1 text-sm font-bold rounded shadow z-10 hidden">0% OFF</div>
+            <img id="mainImage" src="" alt="Loading..." class="w-full h-full object-cover">
+        </div>
+
+        <div class="space-y-4">
+            <h2 id="productTitle" class="text-2xl font-bold text-gray-900">Loading Product...</h2>
+            <div class="flex items-end gap-3">
+                <p id="newPrice" class="text-3xl font-bold text-gold">৳ 0</p>
+                <p id="oldPrice" class="text-lg text-gray-400 line-through mb-1 hidden">৳ 0</p>
+            </div>
+            
+            <div id="variantSection" class="hidden">
+                <p class="font-bold text-sm mb-2">কালার/ডিজাইন সিলেক্ট করুন:</p>
+                <div id="variantContainer" class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide"></div>
+                <p id="selectedVariantName" class="text-xs text-gold font-bold mt-1"></p>
+            </div>
+
+            <div class="w-full h-[1px] bg-gray-200"></div>
+            <p id="productDesc" class="text-gray-600 leading-relaxed whitespace-pre-line text-sm">Please wait...</p>
+        </div>
+    </main>
+
+    <div class="fixed bottom-0 left-0 w-full bg-white border-t p-3 shadow-[0_-5px_15px_rgba(0,0,0,0.1)] z-40 flex gap-3 md:relative md:bg-transparent md:border-none md:shadow-none md:p-0 md:mt-8 md:max-w-4xl md:mx-auto">
+        <a id="waLink" href="#" target="_blank" class="flex-1 bg-green-500 text-white py-3 rounded font-bold text-center flex justify-center items-center gap-2 hover:bg-green-600">
+            <i class="fab fa-whatsapp text-xl"></i> WhatsApp
+        </a>
+        <button onclick="openModal()" class="flex-[2] bg-black text-white py-3 rounded font-bold flex justify-center items-center gap-2 hover:bg-gray-800 uppercase tracking-wider">
+            অর্ডার করুন <i class="fas fa-shopping-bag"></i>
+        </button>
+    </div>
+
+    <div id="orderModal" class="fixed inset-0 bg-black/90 hidden items-end md:items-center justify-center z-50 backdrop-blur-sm transition-opacity">
+        <div class="bg-white w-full md:max-w-lg p-5 rounded-t-2xl md:rounded-2xl shadow-2xl h-[90vh] md:h-auto overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b pb-2">
+                <h3 class="text-xl font-bold luxury-font">অর্ডার ফর্ম</h3>
+                <button onclick="closeModal()" class="text-2xl text-gray-400 hover:text-red-500">&times;</button>
+            </div>
+
+            <form id="orderForm" class="space-y-4">
+                <div class="flex gap-4">
+                    <div id="sizeBox" class="flex-1 hidden">
+                        <label class="text-xs font-bold text-gray-500 uppercase">সাইজ</label>
+                        <select id="cSize" class="w-full border p-2 rounded mt-1 bg-gray-50"></select>
+                    </div>
+                    <div class="flex-1">
+                        <label class="text-xs font-bold text-gray-500 uppercase">পরিমাণ</label>
+                        <div class="flex items-center mt-1 border rounded">
+                            <button type="button" onclick="updateQty(-1)" class="bg-gray-200 px-3 py-2 hover:bg-gray-300">-</button>
+                            <input type="text" id="cQty" value="1" readonly class="w-full text-center py-2 font-bold bg-white outline-none">
+                            <button type="button" onclick="updateQty(1)" class="bg-gray-200 px-3 py-2 hover:bg-gray-300">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="text" id="cName" placeholder="আপনার নাম" required class="w-full border-b-2 p-2 focus:border-gold outline-none bg-gray-50">
+                <input type="tel" id="cPhone" placeholder="মোবাইল নাম্বার" required class="w-full border-b-2 p-2 focus:border-gold outline-none bg-gray-50">
+                <div>
+                    <textarea id="cAddress" required rows="2" class="w-full border-b-2 p-2 focus:border-gold outline-none bg-gray-50" placeholder="পূর্ণ ঠিকানা (জেলা সহ)"></textarea>
+                    <p id="locHint" class="text-xs text-green-600 mt-1 font-bold hidden"></p>
+                </div>
+
+                <div class="flex gap-2 items-center">
+                    <input type="text" id="couponInput" placeholder="কুপন কোড (যদি থাকে)" class="flex-1 border p-2 rounded text-sm uppercase">
+                    <button type="button" onclick="applyCoupon()" class="bg-black text-white px-4 py-2 rounded text-xs font-bold">APPLY</button>
+                </div>
+                <p id="couponMsg" class="text-xs hidden"></p>
+
+                <div>
+                    <label class="text-xs font-bold text-gray-500 uppercase">পেমেন্ট মেথড</label>
+                    <select id="payMethod" class="w-full border p-2 rounded mt-1 bg-white focus:border-gold font-bold">
+                        <option value="cod">ক্যাশ অন ডেলিভারি (COD)</option>
+                        <option value="bkash">বিকাশ (bKash)</option>
+                        <option value="nagad">নগদ (Nagad)</option>
+                        <option value="rocket">রকেট (Rocket)</option>
+                    </select>
+                </div>
+
+                <div id="payInfoBox" class="hidden bg-yellow-50 p-4 rounded border border-yellow-200 space-y-3">
+                    <div class="text-center mb-3">
+                        <p class="text-sm text-gray-800">
+                            নিচের নাম্বারে <span id="methodType" class="font-bold text-red-600">Send Money</span> করুন:
+                        </p>
+                        <div class="flex justify-center items-center gap-2 mt-1">
+                            <span id="payNum" class="font-bold text-xl tracking-wider select-all bg-white px-2 py-1 rounded border">01xxxxxxxxx</span>
+                            <button type="button" onclick="copyNum()" class="text-gray-500"><i class="far fa-copy"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <input type="tel" id="senderNum" placeholder="যে নাম্বার থেকে টাকা পাঠিয়েছেন" class="w-full border p-2 rounded text-sm">
+                        <input type="text" id="cTrx" placeholder="Transaction ID (TrxID)" class="w-full border p-2 rounded text-sm uppercase">
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-gray-500">৳</span>
+                            <input type="number" id="sentAmount" placeholder="কত টাকা পাঠিয়েছেন?" class="w-full border p-2 pl-7 rounded text-sm font-bold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded text-sm space-y-2 border border-gray-100">
+                    <div class="flex justify-between"><span>Product Price:</span> <span class="font-bold">৳ <span id="sumPrice">0</span></span></div>
+                    <div class="flex justify-between"><span>Delivery Charge:</span> <span class="font-bold">৳ <span id="sumDel">0</span></span></div>
+                    <div id="discountRow" class="flex justify-between text-green-600 hidden"><span>Discount:</span> <span class="font-bold">- ৳ <span id="sumDisc">0</span></span></div>
+                    
+                    <div class="border-t pt-2 mt-2 space-y-1">
+                         <div class="flex justify-between text-gray-600">
+                            <span>Total Bill:</span>
+                            <span class="font-bold">৳ <span id="sumTotal">0</span></span>
+                        </div>
+                        <div class="flex justify-between text-blue-600">
+                            <span>Paid Amount:</span>
+                            <span class="font-bold">- ৳ <span id="sumPaid">0</span></span>
+                        </div>
+                        <div class="flex justify-between text-lg font-bold text-red-600 border-t border-dashed pt-1">
+                            <span>Due (Condition):</span>
+                            <span>৳ <span id="sumDue">0</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-black text-white py-4 font-bold text-lg rounded hover:bg-gold transition shadow-lg">
+                    অর্ডার কনফার্ম করুন
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, onSnapshot, addDoc, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyA4bn-JDfB0I5uFps29nQrWxbw35bewacU",
+            authDomain: "digital-products-8fe4b.firebaseapp.com",
+            databaseURL: "https://digital-products-8fe4b-default-rtdb.firebaseio.com",
+            projectId: "digital-products-8fe4b",
+            storageBucket: "digital-products-8fe4b.firebasestorage.app",
+            messagingSenderId: "882075953671",
+            appId: "1:882075953671:web:99b593af4108f0fd9098a2",
+            measurementId: "G-VRCCGSNVXC"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let settings = {}, basePrice = 0, delivery = 130;
+        let selectedVariant = "Default", selectedVariantImg = "";
+        let discountAmount = 0;
+
+        // Initialize Data
+        onSnapshot(doc(db, "settings", "config"), (doc) => {
+            if (doc.exists()) {
+                settings = doc.data();
+                document.getElementById('brandPart1').innerText = settings.brandFirst || "Mulk";
+                document.getElementById('brandPart2').innerText = settings.brandSecond || "Fashion";
+                document.getElementById('waLink').href = `https://wa.me/+88${settings.whatsapp || "01700000000"}`;
+                updateTotal();
+            }
+        });
+
+        onSnapshot(doc(db, "products", "featured"), (doc) => {
+            if (doc.exists()) {
+                const d = doc.data();
+                basePrice = Number(d.price);
+                selectedVariantImg = d.mainImage;
+                
+                document.getElementById('productTitle').innerText = d.title;
+                document.getElementById('newPrice').innerText = "৳ " + basePrice;
+                document.getElementById('productDesc').innerText = d.description;
+                document.getElementById('mainImage').src = d.mainImage;
+                
+                if (d.oldPrice && d.oldPrice > basePrice) {
+                    document.getElementById('oldPrice').innerText = "৳ " + d.oldPrice;
+                    document.getElementById('oldPrice').classList.remove('hidden');
+                    const off = Math.round(((d.oldPrice - basePrice) / d.oldPrice) * 100);
+                    const b = document.getElementById('discountBadge');
+                    b.innerText = `${off}% OFF`;
+                    b.classList.remove('hidden');
+                }
+
+                const vCon = document.getElementById('variantContainer');
+                vCon.innerHTML = '';
+                if(d.variants && d.variants.length > 0) {
+                    document.getElementById('variantSection').classList.remove('hidden');
+                    renderVariant(d.mainImage, "Default");
+                    d.variants.forEach(v => renderVariant(v.img, v.name));
+                }
+
+                const sSelect = document.getElementById('cSize');
+                sSelect.innerHTML = '';
+                if(d.sizes && d.sizes.length > 0) {
+                    document.getElementById('sizeBox').classList.remove('hidden');
+                    d.sizes.forEach(s => {
+                        let opt = document.createElement('option');
+                        opt.value = s; opt.innerText = s;
+                        sSelect.appendChild(opt);
+                    });
+                } else {
+                    document.getElementById('sizeBox').classList.add('hidden');
+                }
+                updateTotal();
+            }
+        });
+
+        function renderVariant(img, name) {
+            const div = document.createElement('div');
+            div.className = "w-16 h-16 rounded border cursor-pointer overflow-hidden flex-shrink-0 relative group hover:border-black";
+            div.innerHTML = `<img src="${img}" class="w-full h-full object-cover">`;
+            div.onclick = () => {
+                document.getElementById('mainImage').src = img;
+                selectedVariant = name;
+                selectedVariantImg = img;
+                document.getElementById('selectedVariantName').innerText = "Selected: " + name;
+                document.querySelectorAll('#variantContainer div').forEach(e => e.classList.remove('selected-ring'));
+                div.classList.add('selected-ring');
+            };
+            document.getElementById('variantContainer').appendChild(div);
+        }
+
+        window.updateQty = (c) => {
+            const el = document.getElementById('cQty');
+            let v = parseInt(el.value) + c;
+            if(v < 1) v = 1;
+            el.value = v;
+            updateTotal();
+        };
+
+        document.getElementById('cAddress').addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const hint = document.getElementById('locHint');
+            
+            if (val.includes('dhaka') || val.includes('ঢাকা')) {
+                delivery = Number(settings.delDhaka) || 120;
+                hint.innerText = "Inside Dhaka";
+            } else if (val.includes('tangail') || val.includes('টাঙ্গাইল')) {
+                delivery = Number(settings.delTangail) || 60;
+                hint.innerText = "Tangail Area";
+            } else {
+                delivery = Number(settings.delAll) || 150;
+                hint.innerText = "Outside Dhaka";
+            }
+            hint.classList.remove('hidden');
+            updateTotal();
+        });
+
+        // --- CALCULATION LOGIC (UPDATED) ---
+        function updateTotal() {
+            const qty = parseInt(document.getElementById('cQty').value);
+            const sub = basePrice * qty;
+            
+            document.getElementById('sumPrice').innerText = sub;
+            document.getElementById('sumDel').innerText = delivery;
+            
+            if(discountAmount > 0) {
+                document.getElementById('discountRow').classList.remove('hidden');
+                document.getElementById('sumDisc').innerText = discountAmount;
+            }
+            
+            const totalBill = (sub + delivery) - discountAmount;
+            document.getElementById('sumTotal').innerText = totalBill;
+
+            // Paid & Due Calculation
+            const payMethod = document.getElementById('payMethod').value;
+            let paid = 0;
+
+            if(payMethod !== 'cod') {
+                const inputVal = document.getElementById('sentAmount').value;
+                paid = inputVal ? parseInt(inputVal) : 0;
+            }
+
+            // Ensure paid doesn't exceed total (optional validation logic can be added)
+            const due = totalBill - paid;
+
+            document.getElementById('sumPaid').innerText = paid;
+            document.getElementById('sumDue').innerText = due > 0 ? due : 0;
+        }
+
+        // Listen for Payment Amount Input
+        document.getElementById('sentAmount').addEventListener('input', updateTotal);
+
+        window.applyCoupon = async () => {
+            const code = document.getElementById('couponInput').value.trim().toUpperCase();
+            const msg = document.getElementById('couponMsg');
+            if(!code) return;
+
+            const q = query(collection(db, "coupons"), where("code", "==", code));
+            const snap = await getDocs(q);
+            
+            if(!snap.empty) {
+                const data = snap.docs[0].data();
+                const sub = basePrice * parseInt(document.getElementById('cQty').value);
+                discountAmount = Math.round((sub * data.percent) / 100);
+                msg.innerText = `Success! ${data.percent}% Off`;
+                msg.className = "text-xs text-green-600 font-bold mt-1 block";
+            } else {
+                discountAmount = 0;
+                msg.innerText = "Invalid Coupon";
+                msg.className = "text-xs text-red-600 font-bold mt-1 block";
+            }
+            updateTotal();
+        };
+
+        // --- PAYMENT LOGIC ---
+        document.getElementById('payMethod').addEventListener('change', (e) => {
+            const m = e.target.value;
+            const box = document.getElementById('payInfoBox');
+            const sender = document.getElementById('senderNum');
+            const trx = document.getElementById('cTrx');
+            const amt = document.getElementById('sentAmount');
+            
+            if (m === 'cod') {
+                box.classList.add('hidden');
+                sender.removeAttribute('required');
+                trx.removeAttribute('required');
+                amt.removeAttribute('required');
+                amt.value = ''; // Reset amount
+            } else {
+                box.classList.remove('hidden');
+                sender.setAttribute('required', 'true');
+                trx.setAttribute('required', 'true');
+                amt.setAttribute('required', 'true');
+                
+                const numKey = m + "Num"; 
+                const typeKey = m + "Type";
+                document.getElementById('payNum').innerText = settings[numKey] || "N/A";
+                document.getElementById('methodType').innerText = settings[typeKey] || "Send Money";
+            }
+            updateTotal(); // Recalculate due
+        });
+
+        window.copyNum = () => {
+            navigator.clipboard.writeText(document.getElementById('payNum').innerText);
+            Swal.fire({icon:'success', title: 'Copied', toast:true, position:'top', showConfirmButton:false, timer:1500});
+        };
+
+        // ORDER SUBMIT
+        document.getElementById('orderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            Swal.fire({title: 'Processing...', didOpen: Swal.showLoading});
+            
+            const qty = parseInt(document.getElementById('cQty').value);
+            const sizeVal = document.getElementById('sizeBox').classList.contains('hidden') ? "N/A" : document.getElementById('cSize').value;
+            const method = document.getElementById('payMethod').value;
+            
+            // Final Calculation for Database
+            const sub = basePrice * qty;
+            const totalBill = (sub + delivery) - discountAmount;
+            let paidAmount = 0;
+            if(method !== 'cod') {
+                paidAmount = Number(document.getElementById('sentAmount').value) || 0;
+            }
+            const dueAmount = totalBill - paidAmount;
+
+            try {
+                await addDoc(collection(db, "orders"), {
+                    name: document.getElementById('cName').value,
+                    phone: document.getElementById('cPhone').value,
+                    address: document.getElementById('cAddress').value,
+                    
+                    method: method,
+                    // Payment Details
+                    senderNumber: method === 'cod' ? null : document.getElementById('senderNum').value,
+                    trxID: method === 'cod' ? 'COD' : document.getElementById('cTrx').value.toUpperCase(),
+                    paid: paidAmount,
+                    due: dueAmount, // Storing Due Amount
+                    
+                    productName: document.getElementById('productTitle').innerText,
+                    quantity: qty,
+                    size: sizeVal,
+                    color: selectedVariant,
+                    selectedImage: selectedVariantImg,
+                    
+                    unitPrice: basePrice,
+                    deliveryCharge: delivery,
+                    discount: discountAmount,
+                    total: totalBill,
+                    
+                    date: new Date().toLocaleString(),
+                    timestamp: new Date()
+                });
+                
+                closeModal();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Order Successful!',
+                    text: settings.successMsg || 'We will contact you soon.',
+                    confirmButtonColor: 'black'
+                }).then(()=> location.reload());
+                
+            } catch (err) {
+                Swal.fire('Error', err.message, 'error');
+            }
+        });
+
+        window.openModal = () => document.getElementById('orderModal').classList.replace('hidden', 'flex');
+        window.closeModal = () => document.getElementById('orderModal').classList.replace('flex', 'hidden');
+    </script>
+</body>
+</html>
